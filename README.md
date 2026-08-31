@@ -1,35 +1,43 @@
-﻿<div align="center">
+# Universe 3D Simulation
 
-# ðŸŒŒ Universe (3D Procedural Celestial Simulation)
+> An interactive browser-based 3D universe explorer and celestial simulation.
 
-A real-time 3D celestial physics and procedural space exploration engine built using JavaScript canvas, Perlin noise algorithms, and planetary orbital mechanics.
+Universe-3D-Simulation creates an immersive space scene with procedural celestial content, orbital motion, camera navigation, and an interactive control interface.
 
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/)
-[![HTML5 Canvas](https://img.shields.io/badge/HTML5-Canvas_3D-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/)
-[![Physics Simulation](https://img.shields.io/badge/Physics-Orbital_Mechanics-9CF?style=for-the-badge)](https://github.com/Karthik751-MR/Universe)
+## Features
 
-</div>
+- Procedurally generated celestial content and space effects
+- Interactive camera rotation, panning, and zooming
+- Adjustable simulation speed
+- Toggleable orbital paths, names, nebulae, and stars
+- Object targeting and focus controls
+- Random-tour exploration mode
+- Minimap and navigation compass
+- Full-screen canvas visualization
 
----
+## Tech Stack
 
-## âœ¨ Simulation Features
+- Vanilla JavaScript (ES6+)
+- HTML5 Canvas
+- Browser APIs
+- Procedural generation techniques
 
-- ðŸª **Procedural Celestial Bodies**: Procedurally generated planets, stars, and atmospheric noise shaders.
-- ðŸŒŒ **Orbital Dynamics**: Gravitational physics calculations simulating realistic planetary orbits.
-- ðŸ”­ **Interactive Camera Controls**: Orbit, pan, and zoom through generated solar systems in real time.
+## Getting Started
 
----
+```bash
+git clone https://github.com/Karthik751-MR/Universe-3D-Simulation.git
+cd Universe-3D-Simulation
+```
 
-## ðŸš€ Quick Start
+Open `index.html` in a modern browser.
 
-`ash
-git clone https://github.com/Karthik751-MR/Universe.git
-cd Universe
-# Open index.html in your browser
-`
+## Controls
 
----
+- **Left drag:** rotate
+- **Right drag:** pan
+- **Scroll:** zoom
+- **Double click:** focus on an object
 
-## ðŸ‘¤ Author
+## Author
 
-- **Karthik** - [@Karthik751-MR](https://github.com/Karthik751-MR)
+**Karthik Raj M R** — [@Karthik751-MR](https://github.com/Karthik751-MR)
