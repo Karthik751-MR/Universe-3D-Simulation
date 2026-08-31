@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Universe Explorer</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@300;400;700;900&family=Space+Grotesk:wght@300;400;500;600&display=swap");
+
+      :root {
+        --primary-glow: #00f5ff;
+        --secondary-glow: #ff006e;
+        --tertiary-glow: #8338ec;
+        --glass-bg: rgba(255, 255, 255, 0.05);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --dark-glass: rgba(0, 0, 0, 0.3);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Space Grotesk", sans-serif;
+        background: radial-gradient(
+          ellipse at center,
+          #0f0f23 0%,
+          #000000 100%
+        );
+        overflow: hidden;
+        color: white;
+        position: relative;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+            circle at 20% 20%,
+            rgba(0, 245, 255, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 0, 110, 0.1) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 50% 50%,
+            rgba(131, 56, 236, 0.05) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+        animation: cosmicPulse 8s ease-in-out infinite;
+      }
+
+      @keyframes cosmicPulse {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+
+      #canvas-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      #ui-overlay {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 100;
+        background: var(--glass-bg);
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(20px) saturate(1.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+        min-width: 320px;
+      }
+
+      #ui-overlay:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+
+      .control-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .control-panel h3 {
+        font-family: "Orbitron", monospace;
+        font-weight: 700;
+        font-size: 18px;
+        background: linear-gradient(
+          45deg,
+          var(--primary-glow),
+          var(--secondary-glow)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+        text-align: center;
+        text-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+      }
+
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s ease;
+      }
+
+      .control-group:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(0, 245, 255, 0.3);
+        box-shadow: 0 0 20px rgba(0, 245, 255, 0.1);
+      }
+
+      label {
+        min-width: 120px;
+        font-size: 13px;
+        color: #e0e0e0;
+        font-weight: 500;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+
+      button {
+        background: linear-gradient(
+          135deg,
+          var(--primary-glow),
+          var(--secondary-glow)
+        );
+        border: none;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 245, 255, 0.2);
+      }
+
+      button::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 245, 255, 0.4);
+        background: linear-gradient(
+          135deg,
+          var(--secondary-glow),
+          var(--tertiary-glow)
+        );
+      }
+
+      button:hover::before {
+        left: 100%;
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      select,
+      input[type="range"] {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        color: white;
+        padding: 8px;
+        border-radius: 8px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+      }
+
+      select:focus,
+      input[type="range"]:focus {
+        outline: none;
+        border-color: var(--primary-glow);
+        box-shadow: 0 0 15px rgba(0, 245, 255, 0.3);
+      }
+
+      input[type="range"] {
+        appearance: none;
+        height: 6px;
+        background: linear-gradient(
+          90deg,
+          var(--primary-glow),
+          var(--secondary-glow)
+        );
+        border-radius: 3px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        background: radial-gradient(
+          circle,
+          var(--primary-glow),
+          var(--secondary-glow)
+        );
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+        transition: all 0.3s ease;
+      }
+
+      input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 0 20px rgba(0, 245, 255, 0.8);
+      }
+
+      #info-panel {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 100;
+        background: var(--glass-bg);
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(20px) saturate(1.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        max-width: 350px;
+        transition: all 0.3s ease;
+      }
+
+      #info-panel:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-2px);
+      }
+
+      #info-panel h3 {
+        font-family: "Orbitron", monospace;
+        font-weight: 700;
+        font-size: 16px;
+        background: linear-gradient(
+          45deg,
+          var(--primary-glow),
+          var(--tertiary-glow)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 15px;
+        text-shadow: 0 0 15px rgba(131, 56, 236, 0.3);
+      }
+
+      #info-panel p,
+      #info-panel li {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #e0e0e0;
+        margin-bottom: 8px;
+      }
+
+      #info-panel ul {
+        padding-left: 20px;
+      }
+
+      #info-panel strong {
+        color: var(--primary-glow);
+        font-weight: 600;
+      }
+
+      #loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 200;
+        text-align: center;
+        font-size: 24px;
+        color: #fff;
+        font-family: "Orbitron", monospace;
+      }
+
+      .loading-spinner {
+        border: 4px solid rgba(255, 255, 255, 0.1);
+        border-top: 4px solid var(--primary-glow);
+        border-right: 4px solid var(--secondary-glow);
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        animation: cosmicSpin 1.5s linear infinite;
+        margin: 0 auto 20px;
+        box-shadow: 0 0 30px rgba(0, 245, 255, 0.3);
+      }
+
+      @keyframes cosmicSpin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .fade-out {
+        opacity: 0;
+        transition: opacity 1s ease-out;
+      }
+
+      /* Minimap styles */
+      #minimap {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        width: 200px;
+        height: 150px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 15px;
+        backdrop-filter: blur(15px);
+        overflow: hidden;
+        z-index: 100;
+      }
+
+      /* Navigation compass */
+      #compass {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        width: 80px;
+        height: 80px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 50%;
+        backdrop-filter: blur(15px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        font-family: "Orbitron", monospace;
+        font-size: 12px;
+        color: var(--primary-glow);
+      }
+
+      /* Tooltip styles */
+      .tooltip {
+        position: absolute;
+        background: var(--dark-glass);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        pointer-events: none;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        transform: translate(-50%, -100%);
+        margin-top: -10px;
+      }
+
+      .tooltip::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: var(--dark-glass) transparent transparent transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loading">
+      <div class="loading-spinner"></div>
+      <div>Generating Universe...</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-overlay">
+      <div class="control-panel">
+        <h3>Universe Controls</h3>
+
+        <div class="control-group">
+          <label>Target:</label>
+          <select id="target-select">
+            <option value="overview">Universe Overview</option>
+            <option value="galaxy">Milky Way Galaxy</option>
+            <option value="solar-system">Solar System</option>
+            <option value="earth">Earth</option>
+            <option value="mars">Mars</option>
+            <option value="jupiter">Jupiter</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Speed:</label>
+          <input type="range" id="time-speed" min="0" max="100" value="10" />
+          <span id="speed-value">10x</span>
+        </div>
+
+        <div class="control-group">
+          <button id="toggle-orbits">Toggle Orbits</button>
+          <button id="toggle-names">Toggle Names</button>
+        </div>
+
+        <div class="control-group">
+          <button id="toggle-nebulae">Toggle Nebulae</button>
+          <button id="toggle-stars">Toggle Stars</button>
+        </div>
+
+        <div class="control-group">
+          <button id="reset-view">Reset View</button>
+          <button id="random-tour">Random Tour</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="info-panel">
+      <h3 id="object-name">Universe Explorer</h3>
+      <div id="object-info">
+        <p>Welcome to the 3D Universe Explorer!</p>
+        <p>Use mouse to navigate:</p>
+        <ul>
+          <li>Left click + drag: Rotate view</li>
+          <li>Right click + drag: Pan</li>
+          <li>Scroll: Zoom in/out</li>
+          <li>Double-click: Focus on object</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Minimap -->
+    <div id="minimap">
+      <canvas id="minimap-canvas" width="200" height="150"></canvas>
+    </div>
+
+    <!-- Navigation Compass -->
+    <div id="compass">
+      <div id="compass-needle">N</div>
+    </div>
+
+    <!-- Three.js and dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+
+    <!-- Main application scripts -->
+    <script src="js/noise.js"></script>
+    <script src="js/celestialObjects.js"></script>
+    <script src="js/universe.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
